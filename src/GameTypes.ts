@@ -850,3 +850,19 @@ export interface CinematicManifest {
   slides: CinematicSlide[];
   onCompleteSetFlag?: string;
 }
+
+export interface FloorOverlayConfig {
+  x: number;
+  y: number;
+  textureKey: string;
+  alpha?: number;
+  offsetX?: number;
+  offsetY?: number;
+}
+
+export interface PreparedFloorOverlay {
+  data: ImageData;
+  alpha: number;
+  offsetX: number;
+  offsetY: number;
+}

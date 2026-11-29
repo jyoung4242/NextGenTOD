@@ -1,49 +1,19 @@
-// Content/Dungeons/farmhouse.ts
-import { DungeonDefinition, dungeonFromAscii } from "../../GameTypes";
-import { ContentRegistry } from "../ContentRegistry";
+import { type DungeonDefinition, dungeonFromAscii } from "../../GameTypes";
 
 export const farmhouse: DungeonDefinition = {
   id: "farmhouse",
-  defaultWallTexture: "wood_walls",
   defaultFloorTexture: "wood_floor",
   defaultCeilingTexture: "wood_ceiling",
+  defaultWallTexture: "wood_walls",
   wallTextures: ["wood_walls_1", "wood_walls_2"],
-  //onEnterCutsceneId: "farm-intro",
-  items: [],
-  props: [
-    {
-      id: "player-bedroom-bed",
-      definitionId: "farmhouse_bed",
-      position: { x: 2, y: 5 },
-      facing: "south",
+  floorOverlays: {
+    farmRug: {
+      x: 3,
+      y: 10,
+      textureKey: "farmrug",
+      alpha: 1,
     },
-    {
-      id: "npc1-bedroom-bed",
-      definitionId: "farmhouse_bed",
-      position: { x: 7, y: 4 },
-      facing: "east",
-    },
-    {
-      id: "npc2-bedroom-bed",
-      definitionId: "farmhouse_bed",
-      position: { x: 11, y: 3 },
-      facing: "east",
-    },
-    {
-      id: "npc2-chest",
-      definitionId: "chest",
-      position: { x: 10, y: 5 },
-      facing: "north",
-    },
-    {
-      id: "kitchen-stove",
-      definitionId: "stove",
-      position: { x: 14, y: 9 },
-      facing: "east",
-    },
-  ],
-
-  cutsceneTriggers: [],
+  },
   nodes: {
     playerBedroom: {
       id: "playerBedroom",
@@ -182,40 +152,163 @@ export const farmhouse: DungeonDefinition = {
       type: "open",
     },
   ],
+  props: [
+    {
+      id: "player-bedroom-bed",
+      definitionId: "farmhouse_bed",
+      position: {
+        x: 2,
+        y: 5,
+      },
+      facing: "south",
+    },
+    {
+      id: "npc1-bedroom-bed",
+      definitionId: "farmhouse_bed",
+      position: {
+        x: 7,
+        y: 4,
+      },
+      facing: "east",
+    },
+    {
+      id: "npc2-bedroom-bed",
+      definitionId: "farmhouse_bed",
+      position: {
+        x: 11,
+        y: 3,
+      },
+      facing: "east",
+    },
+    {
+      id: "npc2-chest",
+      definitionId: "chest",
+      position: {
+        x: 10,
+        y: 5,
+      },
+      facing: "north",
+    },
+    {
+      id: "kitchen-stove",
+      definitionId: "stove",
+      position: {
+        x: 14,
+        y: 9,
+      },
+      facing: "east",
+    },
+    {
+      id: "table",
+      definitionId: "table",
+      position: {
+        x: 11,
+        y: 9,
+      },
+      facing: "north",
+    },
+  ],
   npcs: [
     {
       id: "aunt_millie",
       name: "Aunt Millie",
-      position: { x: 2, y: 7 },
+      position: {
+        x: 3,
+        y: 8,
+      },
       cutsceneId: "aunt_millie",
     },
   ],
   lighting: {
-    ambientLight: 1.0,
+    ambientLight: 1,
     maxLightingDistance: 16,
     lights: [],
   },
-
   grid: dungeonFromAscii(
     `
 ################
-#              #
+#              h
 # ### ### ###  #
 #   #   #   #  #
 #   #   #   #  #
 #   #   #   #  #
-#############  #
+####j######d#  #
 #              #
 #       #      #
+i       #      #
 #       #      #
-#       #      #
-### ############
-################
+### ######e#f###
+###p############
 `,
-    {},
+    {
+      tileMap: {
+        p: [
+          {
+            textureKey: "farm_door",
+            alpha: 1,
+          },
+        ],
+        d: [
+          {
+            textureKey: "wood_walls",
+            alpha: 1,
+          },
+          {
+            textureKey: "kitdecor1",
+            alpha: 1,
+          },
+        ],
+        e: [
+          {
+            textureKey: "wood_walls",
+            alpha: 1,
+          },
+          {
+            textureKey: "kitdecor2",
+            alpha: 1,
+          },
+        ],
+        f: [
+          {
+            textureKey: "wood_walls",
+            alpha: 1,
+          },
+          {
+            textureKey: "kitdecor3",
+            alpha: 1,
+          },
+        ],
+        h: [
+          {
+            textureKey: "wood_walls",
+            alpha: 1,
+          },
+          {
+            textureKey: "livingdecor3",
+            alpha: 1,
+          },
+        ],
+        i: [
+          {
+            textureKey: "wood_walls",
+            alpha: 1,
+          },
+          {
+            textureKey: "livingdecor2",
+            alpha: 1,
+          },
+        ],
+        j: [
+          {
+            textureKey: "wood_walls",
+            alpha: 1,
+          },
+          {
+            textureKey: "livingdecor1",
+            alpha: 1,
+          },
+        ],
+      },
+    },
   ),
 };
-
-export function registerFarmhouse(reg: ContentRegistry) {
-  reg.registerDungeon(farmhouse);
-}

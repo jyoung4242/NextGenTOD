@@ -51,6 +51,14 @@ import stove1 from "./Assets/stove_1.png";
 import stove2 from "./Assets/stove_2.png";
 import chest_open from "./Assets/chest_open.png";
 import chest_closed from "./Assets/chest_closed.png";
+import kitdecor1 from "./Assets/kitdecor1.png";
+import kitdecor2 from "./Assets/kitdecor2.png";
+import kitdecor3 from "./Assets/kitdecor3.png";
+import livingRoomDecor1 from "./Assets/liv_room_decor1.png";
+import livingRoomDecor2 from "./Assets/liv_room_decor2.png";
+import livingRoomDecor3 from "./Assets/liv_room_decor3.png";
+import farmrug1 from "./Assets/farm_rug1.png";
+import table from "./Assets/dinnertable.png";
 
 export const Resources = {
   goblin: new ImageSource(goblin),
@@ -104,6 +112,14 @@ export const Resources = {
   chestClosed: new ImageSource(chest_closed),
   npcFarmerWife: new ImageSource(farmerwife),
   npocFarmerWifeAvatar: new ImageSource(farmerWifeAvatar),
+  kitdecor1: new ImageSource(kitdecor1),
+  kitdecor2: new ImageSource(kitdecor2),
+  kitdecor3: new ImageSource(kitdecor3),
+  livdecor1: new ImageSource(livingRoomDecor1),
+  livdecor2: new ImageSource(livingRoomDecor2),
+  livdecor3: new ImageSource(livingRoomDecor3),
+  farm_rug: new ImageSource(farmrug1),
+  table: new ImageSource(table),
 };
 
 export const loader = new Loader();
@@ -185,5 +201,14 @@ export function getLoadedTextures(): Map<string, HTMLImageElement> {
   map.set("stove2", Resources.stove2.image);
   map.set("chestOpen", Resources.chestOpen.image);
   map.set("chestClosed", Resources.chestClosed.image);
+  map.set("kitdecor1", Resources.kitdecor1.image);
+  map.set("kitdecor2", Resources.kitdecor2.image);
+  map.set("kitdecor3", Resources.kitdecor3.image);
+  map.set("livingdecor1", Resources.livdecor1.image);
+  map.set("livingdecor2", Resources.livdecor2.image);
+  map.set("livingdecor3", Resources.livdecor3.image);
+  map.set("farmrug", Resources.farm_rug.image);
+  map.set("table", Resources.table.image);
+
   return map;
 }

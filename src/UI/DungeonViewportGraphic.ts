@@ -26,6 +26,22 @@ export interface DungeonViewportGraphicOptions {
   content?: ContentRegistry;
 }
 
+interface FloorOverlayConfig {
+  x: number;
+  y: number;
+  textureKey: string;
+  alpha?: number;
+  offsetX?: number;
+  offsetY?: number;
+}
+
+interface PreparedFloorOverlay {
+  data: ImageData;
+  alpha: number;
+  offsetX: number;
+  offsetY: number;
+}
+
 interface BillboardToRender {
   x: number;
   y: number;
@@ -201,7 +217,7 @@ export class DungeonViewportGraphic extends Graphic {
     const halfHeight = height / 2;
 
     // -------------------------------------------------------------
-    // 1. Perspective Floor & Ceiling (with Fallbacks & Lighting)
+    // 1. Perspective Floor & Ceiling (with Overlays & Lighting)
     // -------------------------------------------------------------
     const floorImg = this.textures.get(this.dungeon.defaultFloorTexture ?? "dirt");
     const ceilingImg = this.textures.get(this.dungeon.defaultCeilingTexture ?? "ceiling");
@@ -209,6 +225,32 @@ export class DungeonViewportGraphic extends Graphic {
     const floorPixelData = floorImg ? this.getImageData(floorImg) : null;
     const ceilingPixelData = ceilingImg ? this.getImageData(ceilingImg) : null;
     const horizonRow = Math.floor(halfHeight);
+
+    const rawFloorOverlays = (this.dungeon as { floorOverlays?: Record<string, FloorOverlayConfig> }).floorOverlays;
+    const preparedOverlays = new Map<string, PreparedFloorOverlay>();
+
+    if (rawFloorOverlays) {
+      for (const overlay of Object.values(rawFloorOverlays)) {
+        const overlayImg = this.textures.get(overlay.textureKey);
+        if (!overlayImg) {
+          this.warnOnce(
+            this.warnedTextureKeys,
+            `floor-overlay:${overlay.textureKey}`,
+            `[Missing Floor Overlay Texture] Key "${overlay.textureKey}" not found in textures map`,
+          );
+          continue;
+        }
+        const overlayData = this.getImageData(overlayImg);
+        if (overlayData) {
+          preparedOverlays.set(`${overlay.x},${overlay.y}`, {
+            data: overlayData,
+            alpha: overlay.alpha ?? 1.0,
+            offsetX: overlay.offsetX ?? 0,
+            offsetY: overlay.offsetY ?? 0,
+          });
+        }
+      }
+    }
 
     if (floorPixelData || ceilingPixelData) {
       const frameImageData = ctx.getImageData(0, 0, width, height);
@@ -245,6 +287,8 @@ export class DungeonViewportGraphic extends Graphic {
         const rowLight = Math.min(1.5, Math.max(ambientLight, ambientLight + (1.0 - ambientLight) * distShade));
 
         for (let screenX = 0; screenX < width; screenX++) {
+          const cellX = Math.floor(worldX);
+          const cellY = Math.floor(worldY);
           const fracX = ((worldX % 1) + 1) % 1;
           const fracY = ((worldY % 1) + 1) % 1;
 
@@ -254,9 +298,33 @@ export class DungeonViewportGraphic extends Graphic {
             const srcIdx = (texY * floorW + texX) * 4;
             const dstIdx = (floorYScreen * width + screenX) * 4;
 
-            outPixels[dstIdx] = Math.min(255, Math.floor(floorPixels[srcIdx] * rowLight));
-            outPixels[dstIdx + 1] = Math.min(255, Math.floor(floorPixels[srcIdx + 1] * rowLight));
-            outPixels[dstIdx + 2] = Math.min(255, Math.floor(floorPixels[srcIdx + 2] * rowLight));
+            let r = floorPixels[srcIdx];
+            let g = floorPixels[srcIdx + 1];
+            let b = floorPixels[srcIdx + 2];
+
+            const overlay = preparedOverlays.get(`${cellX},${cellY}`);
+            if (overlay) {
+              const localX = (((worldX - overlay.offsetX) % 1) + 1) % 1;
+              const localY = (((worldY - overlay.offsetY) % 1) + 1) % 1;
+              const ovW = overlay.data.width;
+              const ovH = overlay.data.height;
+              const ovPixels = overlay.data.data;
+
+              const ovX = Math.min(ovW - 1, Math.floor(localX * ovW));
+              const ovY = Math.min(ovH - 1, Math.floor(localY * ovH));
+              const ovIdx = (ovY * ovW + ovX) * 4;
+              const ovAlpha = (ovPixels[ovIdx + 3] / 255) * overlay.alpha;
+
+              if (ovAlpha > 0) {
+                r = r * (1 - ovAlpha) + ovPixels[ovIdx] * ovAlpha;
+                g = g * (1 - ovAlpha) + ovPixels[ovIdx + 1] * ovAlpha;
+                b = b * (1 - ovAlpha) + ovPixels[ovIdx + 2] * ovAlpha;
+              }
+            }
+
+            outPixels[dstIdx] = Math.min(255, Math.floor(r * rowLight));
+            outPixels[dstIdx + 1] = Math.min(255, Math.floor(g * rowLight));
+            outPixels[dstIdx + 2] = Math.min(255, Math.floor(b * rowLight));
             outPixels[dstIdx + 3] = 255;
           }
 
